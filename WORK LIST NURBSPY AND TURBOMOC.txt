@@ -1,0 +1,200 @@
+WORK LIST: NURBSPY AND TURBOMOC
+-----------------------------
+
+The main unfinished work is making the shared editor reusable, turning the
+fitting experiments into a public API, and adding the editing features
+discussed yesterday.
+
+
+NURBSPY
+-------
+
+1. Consolidate the pending changes
+
+   Review and commit the changes in coherent groups:
+
+   - Viewer/editor cleanup and interface improvements.
+   - Figure state, YAML save/load, and PNG export.
+   - Animation examples and export helpers.
+   - Surface-fitting development studies.
+
+   Refresh the manual checklist and documentation. Some descriptions still
+   refer to the older viewer behavior.
+
+2. Define a supported interface for embedded editors
+
+   TurboMoC currently implements several restrictions through its own adapter.
+   NurbsPy could expose a small set of supported host options for:
+
+   - Locking the projection to XY.
+   - Specifying which control points are editable.
+   - Enabling or disabling coordinate and weight editing.
+   - Selecting which display controls are available.
+   - Supplying fixed movement directions for individual control points.
+   - Showing reference curves without making them editable.
+
+   This was discussed yesterday and remains unfinished. It would remove the
+   need for TurboMoC to depend on internal viewer methods.
+
+3. Introduce a public fit_surface() function
+
+   The numerical demonstrations now live in:
+
+   development/surface_fitting/
+
+   The proposed function would return an ordinary NurbsSurface, with an
+   optional diagnostics dictionary. No additional geometry or result class
+   is needed.
+
+   Suggested stages:
+
+   - Fit control coordinates with known parameters and fixed weights.
+   - Support unknown parameters through projection and iterative fitting.
+   - Report rank, conditioning, residuals, convergence, and failure reasons.
+
+   Nonlinear weight fitting and constrained fitting exist in the development
+   studies, but are not supported public fitting features yet.
+
+4. Continue the proposed fitting experiments
+
+   The following experiments were discussed but have not been completed:
+
+   - Add smoothing to finer nonlinear fits and measure the tradeoff between
+     training error and validation error.
+   - Compare known and projected correspondences under comparable conditions.
+   - Introduce outliers and test a robust loss.
+   - Try variable projection: solve control coordinates linearly inside an
+     outer optimization of rational weights.
+
+5. Add shared undo and redo
+
+   This was explicitly deferred.
+
+   Reset already works. Undo and redo would preserve intermediate edits.
+
+   One completed drag should count as one history action, rather than
+   recording every pointer movement. Implementing this in NurbsPy would
+   also make it available to embedded applications.
+
+6. Make MP4 generation repeatable from the animation script
+
+   This is a practical follow-up from yesterday's exports.
+
+   The MP4 files exist, but they were encoded separately from the saved PNG
+   frames. The demonstration currently generates GIFs automatically.
+
+   Possible improvements:
+
+   - Separate switches for PNG, GIF, and MP4 output.
+   - A documented FFmpeg encoding step.
+   - Reuse existing frames when only another output format is requested.
+
+   Keep this in the animation workflow without expanding the core Figure API
+   unnecessarily.
+
+
+TURBOMOC
+--------
+
+1. Replace the prototype's local dependency setup
+
+   Use a tested NurbsPy version containing the required viewer functionality.
+
+   Remaining work:
+
+   - Reconcile Python, Dash, and scientific-package requirements.
+   - Remove reliance on automatically finding the sibling NurbsPy checkout.
+   - Replace internal viewer calls with the supported embedding interface.
+   - Document the dependency versions needed to reproduce the prototype.
+
+2. Add baseline-normal constrained dragging
+
+   This was explicitly deferred.
+
+   The current prototype supports free XY movement. The additional mode would
+   move a point along its original TurboMoC control-polygon normal.
+
+   It should include:
+
+   - A visible movement-direction guide.
+   - A precise scalar offset field.
+   - A direction tied to the unedited baseline.
+
+   NurbsPy's existing geometric-normal mode uses a different definition.
+   It cannot simply be substituted for the TurboMoC baseline normal.
+
+3. Define a reset/rebase policy
+
+   Changing the following can invalidate saved control-point indices:
+
+   - Number of control points.
+   - Full or semi parametrization.
+   - Underlying MoC geometry.
+
+   Define what happens to existing displacements when these inputs change.
+
+   An old displacement mapping should never be silently reinterpreted.
+   Resetting edits and transferring edits to a new baseline need explicit,
+   documented behavior.
+
+4. Improve archival reproducibility
+
+   The ideas discussed included:
+
+   - Saving a fingerprint of the baseline geometry.
+   - Recording generator and dependency versions.
+   - Optionally saving a complete geometry snapshot.
+
+   Baseline-relative displacements would remain the design inputs. A geometry
+   snapshot could preserve the exact edited blade for archival purposes.
+
+5. Add finer editing interactions
+
+   Deferred ideas:
+
+   - Keyboard nudging for small movements and overlapping handles.
+   - Undo and redo through the shared NurbsPy implementation.
+   - A consistent movement-range policy for dragging, numeric inputs, and
+     legacy saved offsets.
+
+
+SUGGESTED PRIORITY
+------------------
+
+1. Consolidate and commit the pending changes.
+2. Establish the supported NurbsPy embedding interface.
+3. Stabilize TurboMoC's dependency and installation.
+4. Add baseline-normal dragging.
+5. Develop the public fitting API as a separate numerical workstream.
+
+
+ALREADY IMPLEMENTED
+-------------------
+
+- Figure state capture and restoration.
+- Geometry and figure YAML save/load.
+- PNG export and animation frame generation.
+- Free XY control-point dragging in the TurboMoC prototype.
+- Adjacent-blade display with live updates.
+- Apply, Cancel, Reset point, and Reset all.
+- Baseline-relative XY displacements with legacy scalar-offset compatibility.
+- Oloid overview, line-following, and combined animations.
+- GIF and MP4 deliverables.
+
+SVG export was discussed and deliberately set aside in favor of PNG.
+
+
+REFERENCE FILES
+---------------
+
+NurbsPy fitting demonstrations:
+nurbspy/development/surface_fitting/README.md
+
+NurbsPy fitting assessment:
+nurbspy/docs/POINT_CLOUD_FITTING_ASSESSMENT.md
+
+TurboMoC dragging assessment:
+method_of_characteristics/CONTROL_POINT_DRAGGING_ASSESSMENT.md
+
+TurboMoC prototype guide:
+method_of_characteristics/CONTROL_POINT_DRAGGING_PROTOTYPE.md
